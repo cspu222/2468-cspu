@@ -2,13 +2,13 @@
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-// ==================================
-// CSPU OPEN WORLD V2
-// ==================================
+// ======================================
+// CSPU OPEN WORLD V3
+// ======================================
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bc5df);
-scene.fog = new THREE.Fog(0x9bc5df, 90, 280);
+scene.background = new THREE.Color(0x91c6e8);
+scene.fog = new THREE.Fog(0x91c6e8, 100, 280);
 
 const camera = new THREE.PerspectiveCamera(
   65, innerWidth / innerHeight, 0.1, 500
@@ -23,65 +23,56 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
 
-document.getElementById('game').appendChild(renderer.domElement);
+document.getElementById("game").appendChild(renderer.domElement);
 
-// ==================================
-// LIGHTING
-// ==================================
+// ======================================
+// LIGHTS
+// ======================================
 
-scene.add(new THREE.HemisphereLight(
-  0xcceaff, 0x66604e, 2
-));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x59634b, 2));
 
-const sun = new THREE.DirectionalLight(0xfff0d6, 3);
-sun.position.set(70, 100, 40);
+const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+sun.position.set(50, 100, 50);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -100;
-sun.shadow.camera.right = 100;
-sun.shadow.camera.top = 100;
-sun.shadow.camera.bottom = -100;
+sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
-// ==================================
+// ======================================
 // MATERIALS
-// ==================================
+// ======================================
 
-const mat = (color, roughness = 0.9) =>
-  new THREE.MeshStandardMaterial({
+function material(color, roughness = 0.85) {
+  return new THREE.MeshStandardMaterial({
     color,
     roughness
   });
-
-const grassMat = mat(0x637e50);
-const roadMat = mat(0x303338);
-const sidewalkMat = mat(0xa5a49e);
-const whiteMat = mat(0xffffff);
-const blackMat = mat(0x202020);
-
-// ==================================
-// OBJECT HELPER
-// ==================================
-
-function box(w, h, d, material, x, y, z) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  scene.add(mesh);
-  return mesh;
 }
 
-// ==================================
+const grassMat = material(0x557c43);
+const roadMat = material(0x303238);
+const sidewalkMat = material(0xa7a7a2);
+const lineMat = material(0xf2e8c9);
+
+// ======================================
+// OBJECT HELPER
+// ======================================
+
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const obj = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d), mat
+  );
+
+  obj.position.set(x, y, z);
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+  parent.add(obj);
+  return obj;
+}
+
+// ======================================
 // GROUND
-// ==================================
+// ======================================
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(500, 500),
@@ -92,99 +83,86 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// ==================================
-// CITY ROADS
-// ==================================
+// ======================================
+// ROADS AND SIDEWALKS
+// ======================================
 
 for (let i = -120; i <= 120; i += 40) {
 
-  const road1 = new THREE.Mesh(
+  const vertical = new THREE.Mesh(
     new THREE.PlaneGeometry(12, 300),
     roadMat
   );
 
-  road1.rotation.x = -Math.PI / 2;
-  road1.position.set(i, 0.03, 0);
-  scene.add(road1);
+  vertical.rotation.x = -Math.PI / 2;
+  vertical.position.set(i, 0.03, 0);
+  scene.add(vertical);
 
-  const road2 = new THREE.Mesh(
+  const horizontal = new THREE.Mesh(
     new THREE.PlaneGeometry(300, 12),
     roadMat
   );
 
-  road2.rotation.x = -Math.PI / 2;
-  road2.position.set(0, 0.04, i);
-  scene.add(road2);
+  horizontal.rotation.x = -Math.PI / 2;
+  horizontal.position.set(0, 0.04, i);
+  scene.add(horizontal);
 
-  // Road lane markings
-  for (let j = -130; j <= 130; j += 12) {
-    box(0.16, 0.025, 5, whiteMat, i, 0.07, j);
-    box(5, 0.025, 0.16, whiteMat, j, 0.08, i);
+  // Lane markings
+  for (let j = -140; j <= 140; j += 10) {
+    box(0.15, 0.025, 4, lineMat, i, 0.06, j);
+    box(4, 0.025, 0.15, lineMat, j, 0.07, i);
   }
 
   // Sidewalks
-  box(16, 0.25, 300, sidewalkMat, i - 14, 0.1, 0);
-  box(16, 0.25, 300, sidewalkMat, i + 14, 0.1, 0);
-  box(300, 0.25, 16, sidewalkMat, 0, 0.1, i - 14);
-  box(300, 0.25, 16, sidewalkMat, 0, 0.1, i + 14);
+  box(4, 0.2, 300, sidewalkMat, i - 9, 0.1, 0);
+  box(4, 0.2, 300, sidewalkMat, i + 9, 0.1, 0);
+  box(300, 0.2, 4, sidewalkMat, 0, 0.1, i - 9);
+  box(300, 0.2, 4, sidewalkMat, 0, 0.1, i + 9);
 }
 
-// ==================================
+// ======================================
 // BUILDINGS
-// ==================================
+// ======================================
 
 const buildingColors = [
-  0xb7b3a7,
-  0xd1c1a7,
-  0x9aabb6,
-  0xb6b0a2,
-  0x777f8a,
-  0xd5d1c5
+  0xc1b5a1, 0x9baab4, 0xd3c8b4,
+  0x777e8b, 0xb9b9ae, 0xa68c7b
 ];
 
-const windowMat = new THREE.MeshStandardMaterial({
-  color: 0x8fc7d9,
-  roughness: 0.25,
-  metalness: 0.2
-});
+const glass = material(0x73b6cf, 0.25);
 
 for (let x = -120; x <= 120; x += 40) {
   for (let z = -120; z <= 120; z += 40) {
 
-    for (let sideX of [-1, 1]) {
-      for (let sideZ of [-1, 1]) {
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
 
-        const bx = x + sideX * 14;
-        const bz = z + sideZ * 14;
+        const bx = x + sx * 15;
+        const bz = z + sz * 15;
 
-        if (Math.abs(bx) < 8 && Math.abs(bz) < 8) continue;
+        if (Math.abs(bx) < 10 && Math.abs(bz) < 10) continue;
 
-        const height = 12 + Math.random() * 28;
-        const width = 10 + Math.random() * 4;
+        const height = 12 + Math.random() * 25;
+        const width = 9 + Math.random() * 3;
 
-        const building = box(
+        box(
           width, height, width,
-          mat(buildingColors[
+          material(buildingColors[
             Math.floor(Math.random() * buildingColors.length)
           ]),
           bx, height / 2, bz
         );
 
-        // Windows on front
-        for (let floor = 2; floor < height - 2; floor += 4) {
-          for (let win = -3; win <= 3; win += 3) {
-            const windowMesh = new THREE.Mesh(
-              new THREE.BoxGeometry(1.3, 1.7, 0.12),
-              windowMat
-            );
+        // Windows
+        for (let floor = 3; floor < height - 1; floor += 4) {
+          for (let w = -2; w <= 2; w += 2) {
 
-            windowMesh.position.set(
-              bx + win,
-              floor,
-              bz + sideZ * (width / 2 + 0.08)
+            box(
+              1.3, 1.6, 0.12,
+              glass,
+              bx + w, floor,
+              bz + sz * (width / 2 + 0.07)
             );
-
-            scene.add(windowMesh);
           }
         }
       }
@@ -192,208 +170,303 @@ for (let x = -120; x <= 120; x += 40) {
   }
 }
 
-// ==================================
+// ======================================
 // TREES
-// ==================================
+// ======================================
 
-const trunkMat = mat(0x65412b);
-const leavesMat = mat(0x315f32);
-
-function createTree(x, z) {
+function tree(x, z) {
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.3, 0.45, 3, 8),
-    trunkMat
+    new THREE.CylinderGeometry(0.25, 0.4, 3, 8),
+    material(0x68472c)
   );
 
   trunk.position.set(x, 1.5, z);
-  trunk.castShadow = true;
   scene.add(trunk);
 
   const leaves = new THREE.Mesh(
-    new THREE.SphereGeometry(2.2, 10, 8),
-    leavesMat
+    new THREE.SphereGeometry(2, 10, 8),
+    material(0x285c32)
   );
 
   leaves.position.set(x, 4, z);
-  leaves.castShadow = true;
   scene.add(leaves);
 }
 
 for (let x = -120; x <= 120; x += 40) {
   for (let z = -120; z <= 120; z += 40) {
-    createTree(x + 9, z + 9);
+    tree(x + 9, z + 9);
   }
 }
 
-// ==================================
-// HUMAN CHARACTER CREATOR
-// ==================================
+// ======================================
+// HUMAN CHARACTER
+// ======================================
 
-function createHuman(shirtColor, pantsColor, skinColor) {
+function createHuman(shirtColor, skinColor = 0xb77b57) {
 
   const human = new THREE.Group();
 
-  const skin = mat(skinColor);
-  const shirt = mat(shirtColor);
-  const pants = mat(pantsColor);
-  const shoes = mat(0x282828);
-  const hair = mat(0x29221e);
+  const shirt = material(shirtColor);
+  const skin = material(skinColor);
+  const pants = material(0x273143);
+  const shoe = material(0x202020);
+  const hair = material(0x29201a);
 
-  function addPart(parent, geometry, material, x, y, z) {
-    const mesh = new THREE.Mesh(geometry, material);
+  function part(parent, geometry, mat, x, y, z) {
+    const mesh = new THREE.Mesh(geometry, mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
-    mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
   }
 
-  // Torso
-  addPart(human,
-    new THREE.CapsuleGeometry(0.34, 0.55, 5, 10),
+  // Body
+  part(human,
+    new THREE.CapsuleGeometry(0.34, 0.55, 4, 8),
     shirt, 0, 1.3, 0);
 
-  // Neck
-  addPart(human,
-    new THREE.CylinderGeometry(0.11, 0.13, 0.2, 10),
-    skin, 0, 1.77, 0);
+  // Neck and head
+  part(human,
+    new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10),
+    skin, 0, 1.75, 0);
 
-  // Head
-  const head = addPart(human,
-    new THREE.SphereGeometry(0.25, 16, 16),
+  part(human,
+    new THREE.SphereGeometry(0.25, 16, 12),
     skin, 0, 2.05, 0);
 
-  // Hair
-  addPart(human,
-    new THREE.SphereGeometry(0.255, 16, 10, 0, Math.PI * 2, 0, 1.2),
-    hair, 0, 2.12, 0);
+  part(human,
+    new THREE.SphereGeometry(0.255, 16, 10),
+    hair, 0, 2.14, -0.025);
 
-  // Nose
-  addPart(human,
-    new THREE.SphereGeometry(0.055, 8, 8),
-    skin, 0, 2.02, 0.245);
+  // Arms
+  const arms = [];
 
-  // Arms with pivot animation
-  const leftArm = new THREE.Group();
-  leftArm.position.set(-0.4, 1.58, 0);
-  human.add(leftArm);
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.4, 1.55, 0);
+    human.add(arm);
 
-  addPart(leftArm,
-    new THREE.CapsuleGeometry(0.105, 0.5, 4, 8),
-    shirt, 0, -0.28, 0);
+    part(arm,
+      new THREE.CapsuleGeometry(0.1, 0.5, 4, 8),
+      shirt, 0, -0.27, 0);
 
-  addPart(leftArm,
-    new THREE.SphereGeometry(0.11, 8, 8),
-    skin, 0, -0.58, 0);
+    part(arm,
+      new THREE.SphereGeometry(0.1, 8, 8),
+      skin, 0, -0.56, 0);
 
-  const rightArm = new THREE.Group();
-  rightArm.position.set(0.4, 1.58, 0);
-  human.add(rightArm);
-
-  addPart(rightArm,
-    new THREE.CapsuleGeometry(0.105, 0.5, 4, 8),
-    shirt, 0, -0.28, 0);
-
-  addPart(rightArm,
-    new THREE.SphereGeometry(0.11, 8, 8),
-    skin, 0, -0.58, 0);
+    arms.push(arm);
+  }
 
   // Legs
   const legs = [];
 
-  for (let side of [-1, 1]) {
+  for (const side of [-1, 1]) {
     const leg = new THREE.Group();
-
-    leg.position.set(side * 0.18, 0.75, 0);
+    leg.position.set(side * 0.18, 0.72, 0);
     human.add(leg);
 
-    addPart(leg,
-      new THREE.CapsuleGeometry(0.13, 0.55, 4, 8),
+    part(leg,
+      new THREE.CapsuleGeometry(0.13, 0.52, 4, 8),
       pants, 0, -0.3, 0);
 
-    addPart(leg,
-      new THREE.BoxGeometry(0.25, 0.13, 0.4),
-      shoes, 0, -0.65, 0.1);
+    part(leg,
+      new THREE.BoxGeometry(0.25, 0.13, 0.38),
+      shoe, 0, -0.6, 0.08);
 
     legs.push(leg);
   }
 
   human.userData.legs = legs;
-  human.userData.arms = [leftArm, rightArm];
+  human.userData.arms = arms;
 
   return human;
 }
 
-// ==================================
+// ======================================
 // PLAYER
-// ==================================
+// ======================================
 
-const player = createHuman(
-  0x177a58,
-  0x252b36,
-  0xb87952
-);
-
+const player = createHuman(0x00a878);
 scene.add(player);
-player.position.set(0, 0, 0);
+player.position.set(3, 0, 0);
 
 let playerAngle = Math.PI;
-let walkTime = 0;
+let walkingTime = 0;
+let inCar = false;
+let currentCar = null;
 
-// ==================================
-// NPC SYSTEM
-// ==================================
+// ======================================
+// CAR CREATOR
+// ======================================
+
+function createCar(color, x, z, angle = 0) {
+
+  const car = new THREE.Group();
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: 0.45,
+    roughness: 0.35
+  });
+
+  // Main body
+  box(2.1, 0.65, 4.2, bodyMat, 0, 0.85, 0, car);
+
+  // Roof
+  box(
+    1.65, 0.8, 2.0,
+    material(0x303c49, 0.3),
+    0, 1.52, -0.15, car
+  );
+
+  // Windows
+  box(
+    1.7, 0.55, 0.08,
+    material(0x78b8d4, 0.2),
+    0, 1.55, 0.87, car
+  );
+
+  box(
+    1.7, 0.55, 0.08,
+    material(0x78b8d4, 0.2),
+    0, 1.55, -1.17, car
+  );
+
+  // Lights
+  const headlight = material(0xfff4c0, 0.3);
+  const taillight = material(0xff2020, 0.3);
+
+  for (const side of [-1, 1]) {
+    box(0.35, 0.2, 0.08, headlight,
+      side * 0.72, 0.9, 2.12, car);
+
+    box(0.35, 0.2, 0.08, taillight,
+      side * 0.72, 0.9, -2.12, car);
+  }
+
+  // Wheels
+  const wheels = [];
+
+  for (const side of [-1, 1]) {
+    for (const front of [-1, 1]) {
+
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.4, 0.4, 0.25, 16),
+        material(0x171717)
+      );
+
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(side * 1.08, 0.48, front * 1.35);
+      wheel.castShadow = true;
+      car.add(wheel);
+      wheels.push(wheel);
+    }
+  }
+
+  car.position.set(x, 0, z);
+  car.rotation.y = angle;
+
+  car.userData.wheels = wheels;
+  car.userData.speed = 0;
+  car.userData.driveable = true;
+
+  scene.add(car);
+  return car;
+}
+
+// ======================================
+// PARKED CARS
+// ======================================
+
+const parkedCars = [
+  createCar(0xff3030, 5, 7, 0),
+  createCar(0x2456cc, 9, 7, 0),
+  createCar(0xffffff, 5, 13, 0),
+  createCar(0x222222, 9, 13, 0)
+];
+
+// ======================================
+// TRAFFIC CARS
+// ======================================
+
+const traffic = [];
+
+for (let i = 0; i < 6; i++) {
+
+  const car = createCar(
+    [0xffcc22, 0xeeeeee, 0x2277cc][i % 3],
+    i % 2 === 0 ? -3 : 3,
+    -100 + i * 35,
+    0
+  );
+
+  car.userData.traffic = true;
+  car.userData.trafficSpeed = i % 2 === 0 ? 7 : -7;
+
+  traffic.push(car);
+}
+
+// ======================================
+// NPC PEDESTRIANS
+// ======================================
 
 const npcs = [];
 const npcColors = [
-  0xb52f35, 0x315ca4, 0xb5a02c,
-  0x8246a2, 0xe0e0e0, 0xd27632,
-  0x267e8b, 0x73523b, 0x426b40,
-  0x8d5860, 0x48556d, 0x987f42,
-  0x2f7c65, 0x6c526d, 0x9c6040
+  0xff3333, 0x3355bb, 0xffcc22, 0x8844aa,
+  0xffffff, 0xff8833, 0x229988, 0x995533,
+  0x557744, 0x994455, 0x667799, 0xdd8844,
+  0x448866, 0xaa6677, 0x4466aa, 0xcc9955,
+  0x885522, 0x55aaaa, 0xaaaaaa, 0x664499
 ];
 
-for (let i = 0; i < 15; i++) {
+for (let i = 0; i < 20; i++) {
 
   const npc = createHuman(
     npcColors[i],
-    0x282b38,
-    [0xb87952, 0x9c6747, 0xe0ad83][i % 3]
+    [0xb77b57, 0x9d694b, 0xd9a17b][i % 3]
   );
 
-  const side = Math.random() > 0.5 ? 1 : -1;
+  const lane = i % 4;
 
-  npc.position.set(
-    Math.floor(Math.random() * 5) * 40 + side * 14,
-    0,
-    Math.random() * 200 - 100
-  );
+  if (lane === 0 || lane === 1) {
+    npc.position.set(
+      lane === 0 ? 9 : -9,
+      0,
+      -100 + Math.random() * 200
+    );
+  } else {
+    npc.position.set(
+      -100 + Math.random() * 200,
+      0,
+      lane === 2 ? 9 : -9
+    );
+  }
 
+  npc.userData.speed = 1 + Math.random() * 0.7;
   npc.userData.target = new THREE.Vector3(
-    npc.position.x,
+    npc.position.x + (Math.random() - 0.5) * 20,
     0,
-    npc.position.z + (Math.random() - 0.5) * 40
+    npc.position.z + (Math.random() - 0.5) * 20
   );
 
-  npc.userData.speed = 1.2 + Math.random() * 0.7;
-  npc.userData.phase = Math.random() * 6;
+  npc.userData.phase = Math.random() * 10;
 
   scene.add(npc);
   npcs.push(npc);
 }
 
-// ==================================
-// MOBILE JOYSTICK
-// ==================================
+// ======================================
+// JOYSTICK
+// ======================================
 
-const joystick = document.getElementById('joystick');
-const stick = document.getElementById('stick');
+const joystick = document.getElementById("joystick");
+const stick = document.getElementById("stick");
 
 let joyX = 0;
 let joyY = 0;
-let pointer = null;
+let activePointer = null;
 
-function joystickMove(e) {
+function moveJoystick(e) {
   const rect = joystick.getBoundingClientRect();
 
   let x = e.clientX - rect.left - rect.width / 2;
@@ -413,106 +486,227 @@ function joystickMove(e) {
   stick.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-joystick.addEventListener('pointerdown', e => {
-  pointer = e.pointerId;
-  joystick.setPointerCapture(pointer);
-  joystickMove(e);
+joystick.addEventListener("pointerdown", e => {
+  activePointer = e.pointerId;
+  joystick.setPointerCapture(e.pointerId);
+  moveJoystick(e);
 });
 
-joystick.addEventListener('pointermove', e => {
-  if (e.pointerId === pointer) joystickMove(e);
+joystick.addEventListener("pointermove", e => {
+  if (e.pointerId === activePointer) moveJoystick(e);
 });
 
 function resetJoystick() {
-  pointer = null;
+  activePointer = null;
   joyX = 0;
   joyY = 0;
-  stick.style.transform = 'translate(0,0)';
+  stick.style.transform = "translate(0px,0px)";
 }
 
-joystick.addEventListener('pointerup', resetJoystick);
-joystick.addEventListener('pointercancel', resetJoystick);
+joystick.addEventListener("pointerup", resetJoystick);
+joystick.addEventListener("pointercancel", resetJoystick);
 
-// ==================================
-// RUN BUTTON
-// ==================================
+// ======================================
+// BUTTONS
+// ======================================
 
-let isRunning = false;
-const runButton = document.getElementById('run');
+let running = false;
 
-runButton.addEventListener('pointerdown', e => {
-  isRunning = true;
+const runButton = document.getElementById("run");
+const enterButton = document.getElementById("enter");
+const exitButton = document.getElementById("exit");
+
+runButton.addEventListener("pointerdown", e => {
+  running = true;
   runButton.setPointerCapture(e.pointerId);
 });
 
-runButton.addEventListener('pointerup', () => isRunning = false);
-runButton.addEventListener('pointercancel', () => isRunning = false);
+runButton.addEventListener("pointerup", () => running = false);
+runButton.addEventListener("pointercancel", () => running = false);
 
-// ==================================
-// KEYBOARD
-// ==================================
+function enterCar() {
+  if (inCar || !nearbyCar) return;
 
+  currentCar = nearbyCar;
+  inCar = true;
+
+  player.visible = false;
+  currentCar.userData.speed = 0;
+
+  enterButton.style.display = "none";
+  exitButton.style.display = "block";
+
+  document.getElementById("mode").textContent = "DRIVING";
+  document.getElementById("message").textContent =
+    "YOU ARE DRIVING";
+}
+
+function exitCar() {
+  if (!inCar || !currentCar) return;
+
+  const car = currentCar;
+
+  const exitOffset = new THREE.Vector3(2.2, 0, 0);
+  exitOffset.applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    car.rotation.y
+  );
+
+  player.position.copy(car.position).add(exitOffset);
+  player.position.y = 0;
+  player.rotation.y = car.rotation.y;
+  player.visible = true;
+
+  inCar = false;
+  currentCar = null;
+
+  exitButton.style.display = "none";
+
+  document.getElementById("mode").textContent = "ON FOOT";
+  document.getElementById("message").textContent =
+    "YOU EXITED THE CAR";
+}
+
+enterButton.addEventListener("click", enterCar);
+exitButton.addEventListener("click", exitCar);
+
+// Keyboard
 const keys = {};
 
-window.addEventListener('keydown', e => {
+window.addEventListener("keydown", e => {
   keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === "e") {
+    if (inCar) exitCar();
+    else enterCar();
+  }
 });
 
-window.addEventListener('keyup', e => {
+window.addEventListener("keyup", e => {
   keys[e.key.toLowerCase()] = false;
 });
 
-// ==================================
+let nearbyCar = null;
+
+// ======================================
 // GAME LOOP
-// ==================================
+// ======================================
 
 const clock = new THREE.Clock();
 const up = new THREE.Vector3(0, 1, 0);
 
 function animate() {
-
   requestAnimationFrame(animate);
 
   const delta = Math.min(clock.getDelta(), 0.04);
-  const elapsed = clock.elapsedTime;
 
-  // Player input
   let forward = -joyY;
   let right = joyX;
 
-  if (keys['w'] || keys['arrowup']) forward = 1;
-  if (keys['s'] || keys['arrowdown']) forward = -1;
-  if (keys['a'] || keys['arrowleft']) right = -1;
-  if (keys['d'] || keys['arrowright']) right = 1;
+  if (keys["w"] || keys["arrowup"]) forward = 1;
+  if (keys["s"] || keys["arrowdown"]) forward = -1;
+  if (keys["a"] || keys["arrowleft"]) right = -1;
+  if (keys["d"] || keys["arrowright"]) right = 1;
 
-  const input = new THREE.Vector3(right, 0, -forward);
-  const moving = input.length() > 0.12;
+  // ====================================
+  // PLAYER WALKING
+  // ====================================
 
-  if (moving) {
+  if (!inCar) {
 
-    input.normalize();
+    const movement = new THREE.Vector3(right, 0, -forward);
+    const moving = movement.length() > 0.12;
 
-    const speed = isRunning ? 8 : 4;
-    player.position.addScaledVector(input, speed * delta);
+    if (moving) {
 
-    playerAngle = Math.atan2(input.x, input.z);
+      movement.normalize();
 
-    player.rotation.y = playerAngle;
+      const speed = running ? 8 : 4;
+      player.position.addScaledVector(movement, speed * delta);
 
-    walkTime += delta * (isRunning ? 12 : 8);
+      playerAngle = Math.atan2(movement.x, movement.z);
+      player.rotation.y = playerAngle;
+
+      walkingTime += delta * (running ? 12 : 8);
+    }
+
+    const swing = moving ? Math.sin(walkingTime) * 0.55 : 0;
+
+    player.userData.legs[0].rotation.x = swing;
+    player.userData.legs[1].rotation.x = -swing;
+
+    player.userData.arms[0].rotation.x = -swing;
+    player.userData.arms[1].rotation.x = swing;
 
   }
 
-  // Character animation
-  const swing = moving ? Math.sin(walkTime) * 0.55 : 0;
+  // ====================================
+  // FIND NEARBY CAR
+  // ====================================
 
-  player.userData.legs[0].rotation.x = swing;
-  player.userData.legs[1].rotation.x = -swing;
+  nearbyCar = null;
 
-  player.userData.arms[0].rotation.x = -swing;
-  player.userData.arms[1].rotation.x = swing;
+  if (!inCar) {
+    let nearest = 4;
 
+    parkedCars.forEach(car => {
+      const distance = player.position.distanceTo(car.position);
+
+      if (distance < nearest) {
+        nearest = distance;
+        nearbyCar = car;
+      }
+    });
+  }
+
+  enterButton.style.display =
+    !inCar && nearbyCar ? "block" : "none";
+
+  // ====================================
+  // DRIVE PLAYER CAR
+  // ====================================
+
+  if (inCar && currentCar) {
+
+    const car = currentCar;
+
+    const throttle = -forward;
+    const steering = right;
+
+    car.userData.speed += throttle * 12 * delta;
+
+    car.userData.speed *= Math.pow(0.985, delta * 60);
+
+    car.userData.speed = THREE.MathUtils.clamp(
+      car.userData.speed, -9, 19
+    );
+
+    const speedFactor = Math.min(
+      Math.abs(car.userData.speed) / 6, 1
+    );
+
+    car.rotation.y -= steering * speedFactor * delta * 1.8;
+
+    const driveDirection = new THREE.Vector3(
+      Math.sin(car.rotation.y),
+      0,
+      Math.cos(car.rotation.y)
+    );
+
+    car.position.addScaledVector(
+      driveDirection,
+      car.userData.speed * delta
+    );
+
+    car.userData.wheels.forEach(wheel => {
+      wheel.rotation.x += car.userData.speed * delta * 2;
+    });
+  }
+
+  // ====================================
   // NPC AI
+  // ====================================
+
   npcs.forEach(npc => {
 
     const target = npc.userData.target;
@@ -524,9 +718,9 @@ function animate() {
     if (distance < 1.5) {
 
       npc.userData.target.set(
-        npc.position.x + (Math.random() - 0.5) * 30,
+        npc.position.x + (Math.random() - 0.5) * 20,
         0,
-        npc.position.z + (Math.random() - 0.5) * 30
+        npc.position.z + (Math.random() - 0.5) * 20
       );
 
     } else {
@@ -541,7 +735,8 @@ function animate() {
       npc.position.z +=
         Math.cos(angle) * npc.userData.speed * delta;
 
-      const phase = elapsed * 6 + npc.userData.phase;
+      const phase = clock.elapsedTime * 6 +
+        npc.userData.phase;
 
       npc.userData.legs[0].rotation.x =
         Math.sin(phase) * 0.4;
@@ -557,36 +752,66 @@ function animate() {
     }
   });
 
-  // Third person camera
-  const offset = new THREE.Vector3(0, 5, -9);
-  offset.applyAxisAngle(up, playerAngle);
+  // ====================================
+  // TRAFFIC AI
+  // ====================================
 
-  const cameraTarget = player.position.clone().add(offset);
+  traffic.forEach(car => {
 
-  camera.position.lerp(cameraTarget, 1 - Math.pow(0.001, delta));
+    car.position.z +=
+      car.userData.trafficSpeed * delta;
+
+    if (car.position.z > 150) car.position.z = -150;
+    if (car.position.z < -150) car.position.z = 150;
+
+    car.userData.wheels.forEach(wheel => {
+      wheel.rotation.x +=
+        car.userData.trafficSpeed * delta * 2;
+    });
+  });
+
+  // ====================================
+  // THIRD PERSON CAMERA
+  // ====================================
+
+  const followed = inCar ? currentCar : player;
+
+  const angle = inCar ? currentCar.rotation.y : playerAngle;
+
+  const offset = new THREE.Vector3(0, 6, -10);
+  offset.applyAxisAngle(up, angle);
+
+  const cameraTarget = followed.position.clone().add(offset);
+
+  camera.position.lerp(
+    cameraTarget,
+    1 - Math.pow(0.001, delta)
+  );
 
   camera.lookAt(
-    player.position.x,
-    player.position.y + 1.5,
-    player.position.z
+    followed.position.x,
+    followed.position.y + (inCar ? 1 : 1.5),
+    followed.position.z
   );
 
   renderer.render(scene, camera);
 }
 
-// ==================================
-// START
-// ==================================
+// ======================================
+// START GAME
+// ======================================
 
-document.getElementById('people').textContent =
-  'Pedestrians: ' + npcs.length;
+document.getElementById("npcCount").textContent =
+  "NPCs: " + npcs.length;
+
+document.getElementById("trafficCount").textContent =
+  "Traffic: " + traffic.length;
 
 animate();
 
-// Resize
-window.addEventListener('resize', () => {
+window.addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-  
+    
