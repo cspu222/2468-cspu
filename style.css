@@ -1,0 +1,109 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  background: #87a6b5;
+  font-family: Arial, sans-serif;
+  touch-action: none;
+}
+
+#game, canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  color: white;
+  z-index: 5;
+  background: rgba(0,0,0,.55);
+  padding: 12px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+#hud h2 {
+  color: #00f5a0;
+  font-size: 19px;
+}
+
+#hud span {
+  color: white;
+}
+
+#hud p, #status, #people {
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+#crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  color: white;
+  opacity: .5;
+  z-index: 3;
+  pointer-events: none;
+}
+
+#joystick {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  width: 135px;
+  height: 135px;
+  border: 2px solid rgba(255,255,255,.65);
+  border-radius: 50%;
+  background: rgba(0,0,0,.3);
+  z-index: 10;
+  touch-action: none;
+}
+
+#stick {
+  width: 55px;
+  height: 55px;
+  position: absolute;
+  top: 38px;
+  left: 38px;
+  border-radius: 50%;
+  background: #00f5a0;
+  box-shadow: 0 0 15px #00f5a0;
+  pointer-events: none;
+}
+
+#run {
+  position: fixed;
+  bottom: 55px;
+  right: 30px;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #00a86b;
+  color: white;
+  font-weight: bold;
+  z-index: 10;
+  touch-action: none;
+}
+
+#message {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 11px;
+  z-index: 5;
+  text-shadow: 0 2px 5px black;
+  pointer-events: none;
+}
